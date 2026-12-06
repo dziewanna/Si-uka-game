@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roda w pokoju</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a playful capoeira mestre in a hotel room: short calls, warm, quiet, never strict
+   IDEA: a roda drawn on the hotel carpet; the berimbau keeps time, the phone calls moves on the beat
+   PICTURE: the room itself: rose-taupe curtains, floor, a dancing figure in white abadá trousers with her corda, props (pouf, bed, towel, wall, window) appear when needed
+   COLOUR and TYPE: linen wall, navy ink, rose-taupe curtains, one hot pink for the beat; Alfa Slab One (cordel-poster slab) + Figtree
+   LAYOUT: phone first, readable from 2 m: stage, huge move name, four beat pads, thumb controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ece6,#121624);--card:light-dark(#fffaf6,#1c2134);--ink:light-dark(#1f2a44,#efe6dd);--mute:light-dark(#6c6371,#a8a2b6);
+--rose:light-dark(#b98b7c,#7d5866);--rose2:light-dark(#d4b0a2,#5a3f4c);--acc:light-dark(#d1306a,#ff5c93);--line:light-dark(#e2d4cc,#2e3450);
+--wall:light-dark(#efe6df,#1a1f33);--wall2:light-dark(#e3d5cb,#232945);--floor:light-dark(#b49a83,#2b2537);--floor2:light-dark(#a28870,#221d2c);
+--fig:light-dark(#1f2a44,#f1e8df);--pants:#ffffff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,.mv{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,11vw,52px)}h2{font-size:clamp(26px,7.5vw,34px)}
+.sub{color:var(--mute);margin:6px 0 0}
+.stage{position:relative;height:clamp(250px,44vh,430px);border-radius:24px;overflow:hidden;background:var(--wall);margin-top:12px}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-top:14px}
+.q{font-weight:800;margin:16px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Figtree,sans-serif;padding:8px 12px;cursor:pointer}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fde7ef,#3a1f33)}
+.chk{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.chk::before{content:"";flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--rose)}
+.chk[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px var(--card)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big{width:100%;min-height:64px;border:0;border-radius:20px;background:var(--acc);color:#fff;font:400 22px "Alfa Slab One",serif;cursor:pointer;margin-top:14px;box-shadow:0 4px 0 light-dark(#8f1f48,#b8306a)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#8f1f48,#b8306a)}
+.row{display:flex;gap:8px;margin-top:12px}
+.ghost{flex:1;min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Figtree,sans-serif;cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rn{color:var(--acc);font-weight:800;font-size:15px}
+.axe{font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.quit{min-height:44px;border:0;background:transparent;color:var(--mute);font:600 15px Figtree,sans-serif;text-decoration:underline;cursor:pointer;padding:0 4px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.mv{font-size:clamp(42px,13vw,66px);margin-top:14px}
+.mvs{color:var(--acc);font-weight:800;font-size:18px;margin-top:2px}
+.cue{font-size:19px;margin-top:6px}
+.easy{margin-top:8px;padding:10px 14px;border-left:4px solid var(--acc);background:light-dark(#fde7ef,#2e1c2e);border-radius:0 12px 12px 0}
+.beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.bt{height:46px;border-radius:12px;background:var(--line);display:grid;place-items:center;font-weight:800;color:var(--mute);font-size:15px}
+.bt.on{background:var(--acc);color:#fff}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.cnt{font:800 28px Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nxt{color:var(--mute);font-size:15px;text-align:right}
+.nxt b{color:var(--ink)}
+.mod{margin-top:12px;padding:10px 14px;border-radius:14px;background:light-dark(#fff3c8,#3a3218);font-weight:600}
+.note{font-size:14px;color:var(--mute);margin-top:18px}.note b{color:var(--ink)}
+.cord{display:flex;align-items:center;gap:12px;margin-top:12px}
+.cord svg{flex:none;width:120px;height:24px}
+.cord p{margin:0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;font-size:14px}
+.stats b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.ape{margin-top:14px;padding:16px;border-radius:20px;background:var(--rose);color:#fff}
+.ape b{font:400 30px "Alfa Slab One",serif;display:block}
+.ov{position:fixed;inset:0;background:light-dark(#1f2a44e6,#070912ee);display:grid;place-items:center;padding:18px;z-index:10;overflow:auto}
+.ovin{width:min(100%,420px);background:var(--card);border-radius:24px;padding:20px}
+.kick{color:var(--acc);font-weight:800;font-size:14px}
+.mcard{margin-top:14px;padding:16px;border-radius:18px;border:2px dashed var(--rose);background:light-dark(#fbf3ef,#232840)}
+.mcard p{margin:6px 0 0;font-size:18px;font-weight:600}
+.mcard .row button{font-size:15px}
+.mcard .ghost[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fde7ef,#3a1f33)}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-30px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;transition:.4s;pointer-events:none;max-width:90vw;text-align:center;z-index:20}
+.toast.on{transform:translate(-50%,0);opacity:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+ <h1>Roda w pokoju</h1>
+ <p class="sub">Capoeira i zwierzęce ruchy na dwóch metrach hotelowej podłogi. Berimbau gra, mestre woła, ty się ruszasz. Bez skoków, bez hałasu.</p>
+ <div class="stage" id="prev"></div>
+ <div class="cord" id="cordS"></div>
+ <div class="card">
+  <div class="q" style="margin-top:0">Tempo berimbau</div>
+  <div class="seg" id="tempo"><button class="opt" data-v="1">Spokojnie<small>54 bpm</small></button><button class="opt" data-v="2">Normalnie<small>62 bpm</small></button><button class="opt" data-v="3">Żwawo<small>70 bpm</small></button></div>
+  <div class="q">Ile czasu?</div>
+  <div class="seg" id="len"><button class="opt" data-v="1">Krótko<small></small></button><button class="opt" data-v="2">Średnio<small></small></button><button class="opt" data-v="3">Pełna roda<small></small></button></div>
+  <div class="q">Dźwięk</div>
+  <div class="chips"><button class="opt" id="voiceB">Głos mestre</button></div>
+  <label class="sub" for="vol" style="display:block;margin-top:10px">Głośność berimbau (szum w uszach lubi ciszej)</label>
+  <input type="range" id="vol" min="0" max="100" step="5">
+ </div>
+ <div class="card">
+  <div class="q" style="margin-top:0">Przygotuj pokój (30 sekund)</div>
+  <div style="display:grid;gap:8px" id="prep">
+   <button class="opt chk" data-k="towel">Ręcznik kąpielowy na podłodze między łóżkiem a biurkiem</button>
+   <button class="opt chk" data-k="pouf">Pufa o krok od łóżka, z wolnym miejscem przed nią</button>
+   <button class="opt chk" data-k="phone">Telefon na biurku albo fotelu, ekranem do ciebie</button>
+   <button class="opt chk" data-k="mute">Przełącznik wyciszenia w iPhonie na dźwięk</button>
+  </div>
+  <button class="big" id="go">Iê! Zaczynamy</button>
+ </div>
+ <p class="note"><b>Bezpiecznie i cicho:</b> zero skoków, bo pod tobą śpią ludzie. Na pufie tylko siadasz, nie stajesz. Głowa przez cały czas wyżej niż serce, żadnych stójek i przewrotów, to też dla uszu. Jeśli szum nagle się nasila albo kręci ci się w głowie, zatrzymaj się i usiądź.</p>
+</section>
+
+<section id="play" hidden>
+ <div class="top"><span class="rn" id="rn"></span><span class="axe" id="axe"></span><button class="quit" id="quit">Kończę</button></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div class="stage" id="stage"></div>
+ <div class="mv" id="mv"></div>
+ <div class="mvs" id="mvs"></div>
+ <div class="cue" id="cue"></div>
+ <div class="easy" id="easy" hidden></div>
+ <div class="beats" id="beats"><div class="bt">czi</div><div class="bt">czi</div><div class="bt">dong</div><div class="bt">ding</div></div>
+ <div class="meta"><span class="cnt" id="cnt"></span><span class="nxt" id="nxt"></span></div>
+ <div class="mod" id="mod" hidden></div>
+ <div class="row"><button class="ghost" id="pauseB">Pauza</button><button class="ghost" id="easyB">Łatwiej</button><button class="ghost" id="skipB">Następna runda</button></div>
+</section>
+
+<section id="end" hidden>
+ <h1 id="endT">Roda zamknięta.</h1>
+ <p class="sub" id="endS"></p>
+ <div class="stats"><div><b id="sMin">0</b>minut</div><div><b id="sAxe">0</b>axé</div><div><b id="sRd">0</b>rund</div></div>
+ <div class="ape" id="ape" hidden></div>
+ <div class="cord" id="cordE"></div>
+ <div class="card">
+  <div class="q" style="margin-top:0">Po treningu</div>
+  <ul style="margin:0;padding-left:20px">
+   <li>Wypij wodę z butelki na biurku.</li>
+   <li>Połóż się na łóżku na 2 minuty, łydki na pufie. Barki i dół brzucha odpuszczają.</li>
+   <li>Szum w uszach w ciszy pokoju: włącz cichy dźwięk w tle, wentylator albo deszcz.</li>
+  </ul>
+  <button class="big" id="again">Jeszcze jedna roda</button>
+ </div>
+ <p class="note">Kolory sznurków to system tej gry. W prawdziwych grupach capoeiry każda grupa ma własny.</p>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden>
+ <div class="ovin">
+  <div class="kick" id="oK"></div>
+  <h2 id="oT"></h2>
+  <p class="sub" id="oD"></p>
+  <div class="mcard" id="oCard" hidden>
+   <div class="kick">Karta mestre: wyzwanie na tę rundę</div>
+   <p id="oCt"></p>
+   <div class="row"><button class="ghost" id="oTake">Biorę (axé ×2)</button><button class="ghost" id="oSwap">Inna karta</button></div>
+  </div>
+  <button class="big" id="oGo">Bora!</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let S={tempo:2,len:2,voice:true,vol:50,prep:{},min:0,best:0,sessions:0,apelido:null};
+try{Object.assign(S,JSON.parse(localStorage.getItem('roda')||'{}'))}catch(e){}
+if(!S.prep||typeof S.prep!=='object')S.prep={};
+const save=()=>{try{localStorage.setItem('roda',JSON.stringify(S))}catch(e){}};
+const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2400)};
+
+/* ---------- poses: H N P Le Lh Re Rh Lk Lf Rk Rf [spine] in a 240 box, floor at 216 ---------- */
+const RAW={
+ STAND:'120,62 120,78 120,132 106,104 102,130 134,104 138,130 113,174 110,216 127,174 130,216',
+ SHRUG:'120,60 120,72 120,132 106,98 102,124 134,98 138,124 113,174 110,216 127,174 130,216',
+ W:'120,62 120,78 120,132 96,82 92,58 144,82 148,58 113,174 110,216 127,174 130,216',
+ Y:'120,62 120,78 120,132 100,58 86,36 140,58 154,36 113,174 110,216 127,174 130,216',
+ GM:'120,74 120,90 120,142 102,112 108,92 138,112 132,92 98,178 86,216 142,178 154,216',
+ GL:'126,80 124,96 118,146 100,118 90,140 104,108 112,86 100,184 94,214 140,178 152,216',
+ ESQ:'70,122 80,130 112,160 70,150 62,186 84,104 64,108 80,184 72,216 146,188 176,216',
+ COC:'122,134 122,148 120,192 110,172 112,210 138,138 124,122 94,176 98,216 146,176 142,216',
+ ML1:'116,66 116,82 118,136 100,104 104,84 134,104 130,84 112,176 110,216 154,124 190,116',
+ ML2:'118,66 118,82 118,136 100,104 104,84 136,104 132,84 112,176 110,216 124,112 120,92',
+ ML3:'122,66 122,82 118,136 104,104 108,84 138,104 134,84 112,176 110,216 82,124 48,116',
+ NEG:'132,140 124,154 104,198 108,146 118,128 146,180 154,214 70,206 36,212 136,178 128,216',
+ BD:'62,150 76,160 150,164 78,188 78,214 82,188 82,214 150,212 190,214 154,212 194,214',
+ BH:'62,146 76,156 150,158 78,186 78,214 82,186 82,214 148,204 186,214 152,204 190,214',
+ CRAB:'170,140 160,156 124,196 168,184 176,214 172,184 180,214 92,168 70,214 96,168 74,214',
+ CRABU:'172,146 160,160 108,168 166,186 172,214 170,186 176,214 70,166 66,214 74,166 70,214',
+ KT:'86,140 98,156 138,178 92,186 92,214 120,140 148,128 104,196 60,204 160,196 186,214',
+ APEC:'120,134 120,150 120,186 104,174 100,214 136,174 140,214 96,170 98,216 144,170 142,216',
+ APES:'72,140 82,152 96,180 70,180 62,214 90,180 88,214 84,166 92,216 124,168 122,216',
+ SCOR:'62,146 76,156 150,160 78,186 78,214 82,186 82,214 148,204 186,214 182,132 160,104',
+ SSIDE:'110,62 110,78 112,132 112,106 114,130 108,106 110,130 110,174 106,216 114,174 110,216',
+ SQ:'112,94 120,108 146,162 98,120 74,118 100,124 76,122 104,170 108,216 108,172 112,216',
+ SHIPS:'110,62 110,78 112,132 102,104 112,128 120,104 114,128 110,174 106,216 114,174 110,216',
+ LUNGE:'116,102 120,118 124,170 106,140 118,164 134,142 128,166 90,176 92,216 152,202 188,214',
+ PU:'56,110 70,120 108,155 66,146 64,169 70,146 68,169 139,183 176,216 141,183 178,216',
+ PD:'52,146 66,150 108,175 88,150 64,169 92,152 68,169 140,196 176,216 142,196 178,216',
+ LIE:'40,204 56,206 106,206 80,212 100,214 82,210 104,212 146,170 178,169 150,172 182,169',
+ BR:'42,204 58,204 110,176 80,212 100,214 82,210 104,212 148,158 178,169 152,160 182,169',
+ TP1:'120,62 120,78 120,132 104,104 108,96 136,104 132,96 113,174 110,216 127,174 130,216',
+ TP2:'120,62 120,78 120,132 96,88 72,90 144,88 168,90 113,174 110,216 127,174 130,216',
+ BAL:'120,62 120,78 120,132 104,104 96,126 136,104 144,126 116,174 114,216 134,150 132,186',
+ CAT:'70,176 80,164 150,164 80,188 80,214 84,188 84,214 150,212 190,214 154,212 194,214 115,138',
+ COW:'60,146 76,160 150,162 78,188 78,214 82,188 82,214 150,212 190,214 154,212 194,214 113,176',
+ CHILD:'90,204 104,196 160,190 72,208 44,212 74,208 46,212 132,212 176,214 134,212 178,214 134,178',
+ CHILD2:'90,204 104,196 160,188 72,208 44,212 74,208 46,212 132,212 176,214 134,212 178,214 134,172',
+ ARMS:'120,62 120,78 120,132 98,84 74,80 142,84 166,80 113,174 110,216 127,174 130,216',
+ IE:'120,62 120,78 120,132 106,104 102,130 136,58 150,38 113,174 110,216 127,174 130,216'
+};
+const POSE={};
+for(const k in RAW){const p=RAW[k].split(' ').map(v=>v.split(',').map(Number));if(p.length<12)p.push([(p[1][0]+p[2][0])/2,(p[1][1]+p[2][1])/2]);POSE[k]=p}
+const mir=p=>p.map(([x,y])=>[240-x,y]);
+POSE.GR=mir(POSE.GL);
+const lerp=(a,b,t)=>a.map((p,k)=>[p[0]+(b[k][0]-p[0])*t,p[1]+(b[k][1]-p[1])*t]);
+
+/* ---------- moves ---------- */
+const M={
+ ginga:{n:'Ginga',s:'kołysanie, ruch bazowy',pt:1,cyc:4,f:['GL','GM','GR','GM'],cue:'Krok w tył, ręka chroni twarz. Kołyszesz się z berimbau.',easy:'Mniejszy krok, bez przysiadu.'},
+ esquiva:{n:'Esquiva',s:'unik w bok',pt:1,cyc:4,alt:1,f:['GM','ESQ','ESQ','GM'],cue:'Zejdź nisko w bok, ręka nad głową.',easy:'Tylko pochyl tułów, kolana lekko ugięte.'},
+ cocorinha:{n:'Cocorinha',s:'kucnięcie',pt:1,cyc:4,f:['GM','COC','COC','GM'],cue:'Głęboki przysiad, pięty w dół, dłoń na czubku głowy.',easy:'Przysiad do połowy, dłoń na kolanie.'},
+ meialua:{n:'Meia lua',s:'półksiężyc nogą',pt:1,cyc:4,alt:1,f:['GM','ML1','ML2','ML3','GM'],cue:'Noga zatacza łuk przed tobą, najwyżej do pasa. Powoli.',easy:'Stopa robi łuk po podłodze.'},
+ negativa:{n:'Negativa',s:'zejście do parteru',pt:1,cyc:8,alt:1,f:['GM','NEG','NEG','NEG','GM'],pr:['mat'],cue:'Na ręcznik: jedna noga prosto w bok, dłoń na podłodze, druga ręka chroni twarz.',easy:'Zostań w przysiadzie i tylko wysuń nogę.'},
+ bestia:{n:'Bestia',s:'kolana nad podłogą',cyc:8,f:['BD','BH','BH','BH','BH','BD'],pr:['mat'],cue:'Na czworakach, kolana 2 cm nad podłogą. Plecy płasko, oddychasz.',easy:'Kolana zostają na ręczniku, sam oddech.'},
+ krab:{n:'Krab',s:'biodra w górę',cyc:4,f:['CRAB','CRABU','CRABU','CRAB'],pr:['mat'],cue:'Dłonie za sobą, palce na boki. Biodra w górę jak stolik.',easy:'Biodra tylko trochę w górę.'},
+ kick:{n:'Przełożenie',s:'noga pod sobą',cyc:4,alt:1,f:['BH','KT','KT','BH'],pr:['mat'],cue:'Z bestii obróć biodro i przełóż nogę pod sobą do przodu. Ręka sięga za siebie.',easy:'Sam obrót bioder, stopy zostają.'},
+ malpa:{n:'Małpa',s:'ręce w bok, biodra za nimi',cyc:4,alt:1,f:['APEC','APES','APES','APEC'],pr:['mat'],cue:'Niski przysiad. Dłonie w bok na podłogę, biodra płyną za nimi. Bez skoku.',easy:'Tylko przenoś ciężar z nogi na nogę.'},
+ skorpion:{n:'Skorpion',s:'noga w górę i za plecy',cyc:4,alt:1,f:['BH','SCOR','SCOR','BH'],pr:['mat'],cue:'Z bestii jedna noga idzie w górę i lekko za plecy.',easy:'Noga sunie do tyłu po podłodze.'},
+ dziecko:{n:'Dziecko',s:'odpoczynek',cyc:8,f:['CHILD','CHILD2'],pr:['mat'],cue:'Pośladki do pięt, czoło w dół, ręce daleko przed sobą.',easy:'Zwinięta poduszka pod brzuch.'},
+ pufa:{n:'Pufa',s:'przysiad do pufy',cyc:4,f:['SSIDE','SQ'],pr:['pouf'],cue:'Siadasz tyłem na pufę, dotykasz pośladkami i wstajesz. Nie stawaj na niej.',easy:'Usiądź na chwilę, wstań z pomocą rąk.'},
+ pompki:{n:'Pompki o łóżko',s:'dłonie na krawędzi',cyc:4,f:['PU','PD'],pr:['bedL'],cue:'Dłonie na twardej krawędzi łóżka, ciało prosto, łopatki w dół.',easy:'Stopy bliżej łóżka, mniejszy zakres.'},
+ mostek:{n:'Mostek',s:'stopy na łóżku',cyc:4,f:['LIE','BR'],pr:['bedR','mat'],cue:'Leżysz na ręczniku, stopy na łóżku. Wydech i biodra w górę.',easy:'Stopy na podłodze zamiast na łóżku.'},
+ zakrok:{n:'Zakrok na ręczniku',s:'ślizg do tyłu',cyc:4,alt:1,f:['SHIPS','LUNGE'],pr:['towel'],cue:'Stopa na złożonym ręczniku ślizga się do tyłu, kolano w dół. Panele robią resztę.',easy:'Mały ślizg, jedną ręką trzymasz się biurka.'},
+ recznik:{n:'Ręcznik',s:'rozciągnij na boki',cyc:4,f:['TP1','TP2'],th:1,cue:'Ręcznik przed sobą, ciągnij końce na boki. Łopatki do siebie, barki w dół.',easy:'Mniejszy ruch, ręce niżej.'},
+ aniol:{n:'Anioł na ścianie',s:'barki w górę i w dół',cyc:4,f:['W','Y'],pr:['wall'],cue:'Plecy i głowa przy ścianie, ręce suną po ścianie w górę i w dół.',easy:'Stopy dalej od ściany, ręce niżej.'},
+ barki:{n:'Barki',s:'w górę i w dół',cyc:4,f:['STAND','SHRUG'],cue:'Barki do uszu na wdechu, w dół z długim wydechem.',easy:'Mniejszy ruch, sam oddech.'},
+ okno:{n:'Okno',s:'jedna noga',cyc:8,alt:1,f:['STAND','BAL','BAL','BAL','BAL','BAL','BAL','STAND'],pr:['window'],cue:'Stań na jednej nodze i patrz na najdalsze światło za oknem.',easy:'Palce drugiej stopy dotykają podłogi.'},
+ koci:{n:'Koci grzbiet',s:'plecy w górę i w dół',cyc:4,f:['CAT','COW'],pr:['mat'],cue:'Na czworakach: wydech, plecy w górę. Wdech, plecy w dół.',easy:'Na siedząco, dłonie na kolanach.'},
+ oddech:{n:'Oddech',s:'wdech 4, wydech 6',cyc:10,f:['STAND','ARMS'],ft:[0,.4],cue:'Wdech nosem na 4 uderzenia, wydech ustami na 6. Ręce idą za oddechem.',easy:'Ręce zostają w dół, sam oddech.'},
+ ie:{n:'Iê!',s:'roda zamknięta',pt:1,cyc:4,f:['STAND','IE','IE','IE'],cue:'Ręka w górę. Dziękujesz rodzie.',easy:'Wystarczy uśmiech.'}
+};
+for(const k in M){const m=M[k];m.F=m.f.map(n=>POSE[n]);if(!m.ft)m.ft=m.F.map((_,i)=>i/m.F.length)}
+const poseAt=(m,fr)=>{const F=m.F,n=F.length,ft=m.ft;let k=0;for(let j=0;j<n;j++)if(fr>=ft[j])k=j;
+ const a=ft[k],b=k+1<n?ft[k+1]:1,t=Math.min(1,Math.max(0,(fr-a)/((b-a)||1))),e=t*t*(3-2*t);return lerp(F[k],F[(k+1)%n],e)};
+
+/* ---------- stage ---------- */
+const PROP={
+ mat:'<rect x="24" y="213" width="192" height="7" rx="2" fill="#fbfbf8"/><path d="M40 216.5h160" stroke="#d9cfc4" stroke-width="2"/>',
+ towel:'<rect x="150" y="212" width="46" height="7" rx="2" fill="#fbfbf8"/><path d="M154 215.5h38" stroke="#d9cfc4" stroke-width="2"/>',
+ pouf:'<rect x="140" y="168" width="54" height="48" rx="9" fill="#d9d3c7"/><ellipse cx="167" cy="169" rx="27" ry="5" fill="#e8e3da"/><path d="M140 194h54" stroke="#c4bdb0" stroke-width="2"/><path d="M141 180q-8 6 0 12" stroke="#9a6440" stroke-width="3" fill="none"/>',
+ bedL:'<rect x="-60" y="170" width="132" height="46" fill="#cfc6bb"/><rect x="-60" y="160" width="134" height="12" rx="5" fill="#fbfbf8"/><rect x="60" y="210" width="6" height="6" fill="#b8925f"/>',
+ bedR:'<rect x="170" y="170" width="132" height="46" fill="#cfc6bb"/><rect x="168" y="160" width="134" height="12" rx="5" fill="#fbfbf8"/><rect x="176" y="210" width="6" height="6" fill="#b8925f"/>',
+ wall:'<rect x="66" y="-20" width="108" height="236" style="fill:var(--wall2)"/><path d="M66 -20v236M174 -20v236" style="stroke:var(--rose2)" stroke-width="2"/>',
+ window:'<rect x="152" y="26" width="76" height="112" rx="3" fill="#cfd3d8"/><rect x="158" y="32" width="64" height="100" fill="#18203a"/>'+[[168,60],[176,92],[190,70],[204,100],[214,58],[186,116],[200,84],[170,108],[212,120]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k%3?1.6:2.4}" fill="${k%4?'#ffd76a':'#7fd0ff'}"/>`).join('')+'<path d="M158 82h64" stroke="#cfd3d8" stroke-width="3"/>'
+};
+const room=`<rect x="-300" y="-300" width="840" height="516" style="fill:var(--wall)"/><rect x="-300" y="216" width="840" height="300" style="fill:var(--floor)"/>${[-260,-200,-140,-80,-20,40,100,160,220,280,340,400].map((x,k)=>`<path d="M${x} 216l${-40+k*6} 300" style="stroke:var(--floor2)" stroke-width="2"/>`).join('')}${[[-300,324],[216,324]].map(([x,w])=>`<rect x="${x}" y="-300" width="${w}" height="516" style="fill:var(--rose)"/>${Array.from({length:Math.ceil(w/12)},(_,k)=>`<path d="M${x+6+k*12} -300V216" style="stroke:var(--rose2)" stroke-width="4" opacity=".6"/>`).join('')}`).join('')}`;
+const RING=Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2-Math.PI/2;return [120+Math.cos(a)*104,132+Math.sin(a)*96]});
+const mkStage=el=>{
+ el.innerHTML=`<svg viewBox="0 0 240 240" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Postać pokazuje ruch">${room}<ellipse cx="120" cy="132" rx="104" ry="96" fill="none" style="stroke:var(--rose2)" stroke-width="2" stroke-dasharray="2 6"/><g class="ring">${RING.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" style="fill:var(--rose2)"/>`).join('')}</g><g class="props"></g><ellipse cx="120" cy="218" rx="62" ry="5" fill="#00000022"/><g class="fig"><path class="aF" style="stroke:var(--fig)" stroke-width="8" opacity=".7"/><path class="lFo" style="stroke:var(--fig)" stroke-width="13" opacity=".7"/><path class="lFi" style="stroke:var(--pants)" stroke-width="8"/><path class="tw" stroke="#fbfbf8" stroke-width="6"/><path class="to" style="stroke:var(--acc)" stroke-width="15"/><path class="co" stroke-width="4"/><path class="lNo" style="stroke:var(--fig)" stroke-width="13"/><path class="lNi" style="stroke:var(--pants)" stroke-width="8"/><path class="aN" style="stroke:var(--fig)" stroke-width="8"/><circle class="hd" r="11" style="fill:var(--fig)"/></g></svg>`;
+ const q=s=>el.querySelector(s),dots=[...el.querySelectorAll('.ring circle')];let propKey='';
+ const f=a=>a[0].toFixed(1)+' '+a[1].toFixed(1);
+ return{
+  draw(p,flip,m,cord){if(flip)p=mir(p);const [H,N,P,Le,Lh,Re,Rh,Lk,Lf,Rk,Rf,Sp]=p;
+   const C=[2*Sp[0]-(N[0]+P[0])/2,2*Sp[1]-(N[1]+P[1])/2];
+   q('.aF').setAttribute('d',`M${f(N)}L${f(Le)}L${f(Lh)}`);q('.aN').setAttribute('d',`M${f(N)}L${f(Re)}L${f(Rh)}`);
+   const lf=`M${f(P)}L${f(Lk)}L${f(Lf)}`,ln=`M${f(P)}L${f(Rk)}L${f(Rf)}`;
+   q('.lFo').setAttribute('d',lf);q('.lFi').setAttribute('d',lf);q('.lNo').setAttribute('d',ln);q('.lNi').setAttribute('d',ln);
+   q('.to').setAttribute('d',`M${f(N)}Q${f(C)} ${f(P)}`);
+   q('.co').setAttribute('d',`M${f([P[0]-9,P[1]])}L${f([P[0]+9,P[1]])}M${f([P[0]+5,P[1]])}l3 15`);q('.co').setAttribute('stroke',cord);
+   q('.tw').setAttribute('d',m&&m.th?`M${f(Lh)}L${f(Rh)}`:'');
+   q('.hd').setAttribute('cx',H[0]);q('.hd').setAttribute('cy',H[1]);
+   const key=(m&&m.pr||[]).join()+(flip?'/':'');if(key!==propKey){propKey=key;const g=q('.props');g.innerHTML=(m&&m.pr||[]).map(k=>PROP[k]).join('');g.setAttribute('transform',flip?'matrix(-1 0 0 1 240 0)':'')}},
+  beat(k){dots.forEach((d,i)=>{const on=i===k%12;d.setAttribute('r',on?6:3.2);d.style.fill=on?'var(--acc)':'var(--rose2)'})}}};
+
+/* ---------- corda, apelido, cards ---------- */
+const CORDA=[['Crua','surowa','#e8dcc2',0],['Amarela','żółta','#f2c230',30],['Laranja','pomarańczowa','#f08a2a',75],['Azul','niebieska','#2f6fd0',150],['Verde','zielona','#3f9a55',250],['Roxa','fioletowa','#7a3fa0',400]];
+const cordOf=min=>{let k=0;CORDA.forEach((c,i)=>{if(min>=c[3])k=i});return k};
+const cordHTML=()=>{const k=cordOf(S.min),c=CORDA[k],n=CORDA[k+1];
+ return `<svg viewBox="0 0 120 24" aria-hidden="true"><path d="M8 12H104" stroke="${c[2]}" stroke-width="9" stroke-linecap="round"/><path d="M8 12H104" stroke="#0003" stroke-width="9" stroke-dasharray="3 6"/><circle cx="108" cy="12" r="8" fill="${c[2]}"/><path d="M108 18l4 6M104 19l-2 5" stroke="${c[2]}" stroke-width="3"/></svg><p>Twoja corda: <b>${c[0]}</b> (${c[1]}). ${n?`Jeszcze ${Math.max(1,Math.ceil(n[3]-S.min))} min ruchu do ${n[0].toLowerCase()} (${n[1]}).`:'Najwyższy sznurek w tej grze.'}${S.apelido?` Apelido: <b>${S.apelido}</b>.`:''}</p>`};
+const APE=[['Sereia','Syrenka','Warszawa ma syrenkę, a roda ma ciebie.'],['Beija-flor','Koliber','Mała, szybka i nie da się złapać.'],['Gata Preta','Czarna Kotka','Cicho i miękko. Sąsiedzi z dołu nic nie słyszeli.'],['Tulipa','Tulipan','Bo Golden Tulip. I bo kwitniesz.'],['Coruja','Sowa','Trening wieczorem w hotelu? Sowa jak nic.'],['Pincel','Pędzel','Ruszasz się, jakbyś malowała.'],['Brisa','Bryza','Lekko i bez hałasu.'],['Faísca','Iskra','Mała iskra, duży ogień.']];
+const CARDS=['Gingujesz z butelką wody na otwartej dłoni, jak kelnerka z tacą.','Przez całą rundę patrz na wieżę kościoła na obrazku nad łóżkiem.','Uśmiechaj się całą rundę. Mózg trochę się na to nabiera.','Zwolnione tempo: ruszaj się, jakbyś była pod wodą.','Miękkie dłonie tancerki. Zero zaciśniętych palców.','Szeptem licz po portugalsku: um, dois, três, quatro.','Stopy lądują tak cicho, że sąsiad z dołu niczego się nie domyśli.','Na każde „dong” opuszczasz barki o centymetr.','Wydech nosem z cichym „ffff” przy każdym ruchu.','Patrz na swoje odbicie w oknie i graj z nim jak z partnerką w rodzie.'];
+
+/* ---------- rounds ---------- */
+const LEN={1:.6,2:1,3:1.5},BPM={1:54,2:62,3:70};
+const rounds=()=>{const L=LEN[S.len],r=x=>Math.max(2,Math.round(x*L));
+ const all=[
+  {n:'Abertura',d:'Iê! Roda się otwiera. Rozluźniasz barki przy ścianie i łapiesz pierwszą gingę. Spokojnie, nic nie musisz umieć.',tf:.85,segs:[['barki',4],['aniol',6],['ginga',r(8)]]},
+  {n:'Jogo de Angola',d:'Wolna, niska gra. Gingasz, a mestre woła ruchy. Ręcznik leży na podłodze, na niego schodzisz w negativie.',tf:.9,card:1,calls:{pool:['esquiva','cocorinha','meialua','negativa','esquiva','cocorinha'],n:r(7)}},
+  {n:'Bicho',d:'Zwierzęta na ręczniku. Kolana nisko, głowa wyżej niż serce, bez skoków.',tf:1,card:1,segs:[['bestia',2],['krab',4],['bestia',1],['kick',r(4)],['malpa',r(4)],['skorpion',r(4)],['dziecko',1]]},
+  {n:'Misja: pokój',d:'Pufa, łóżko, ręcznik. Meble w pokoju są dziś twoją siłownią.',tf:1,card:1,segs:[['pufa',r(8)],['pompki',r(8)],['mostek',r(8)],['zakrok',r(3)*2],['recznik',r(8)]]},
+  {n:'Roda: szybciej',d:'Berimbau przyspiesza, mestre woła częściej. Wszystko już znasz.',tf:1.12,card:1,calls:{pool:['esquiva','cocorinha','meialua','malpa','esquiva','cocorinha','negativa'],n:r(9)}},
+  {n:'Fechamento',d:'Zamykasz rodę. Okno, równowaga, koci grzbiet, oddech. Ciało zwalnia, uszy też.',tf:.8,soft:1,segs:[['okno',4],['koci',4],['dziecko',2],['oddech',4],['ie',1]]}];
+ return S.len===1?all.filter(x=>x.n!=='Bicho'&&x.n!=='Roda: szybciej'):all};
+const expand=R=>{const segs=[];let b=0;const add=(m,cycles)=>{segs.push({m,cycles,start:b,beats:cycles*M[m].cyc});b+=cycles*M[m].cyc};
+ if(R.calls){add('ginga',2);let last='';for(let k=0;k<R.calls.n;k++){let c;do{c=R.calls.pool[Math.floor(Math.random()*R.calls.pool.length)]}while(c===last);last=c;add(c,1);add('ginga',1)}}
+ else R.segs.forEach(([m,c])=>add(m,c));
+ return{segs,total:b}};
+const estMin=()=>Math.round(rounds().reduce((a,R)=>{const e=expand(R);return a+(e.total+4)*60/(BPM[S.tempo]*R.tf)},0)/60+1);
+
+/* ---------- audio: synthesised berimbau ---------- */
+let ac=null,master=null,noise=null;
+const audioInit=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  if(!master){master=ac.createGain();master.connect(ac.destination);const bf=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate),d=bf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;noise=bf}
+  master.gain.value=S.vol/100}catch(e){ac=null}};
+const env=(t,v,dur)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(master);return g};
+const pluck=(t,fq,v,dur)=>{const o=ac.createOscillator(),bp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(fq*1.03,t);o.frequency.exponentialRampToValueAtTime(fq,t+.06);
+ bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(fq*2.5,t);bp.frequency.exponentialRampToValueAtTime(fq*6,t+.14);bp.frequency.exponentialRampToValueAtTime(fq*2,t+dur);
+ o.connect(bp).connect(env(t,v,dur));o.start(t);o.stop(t+dur+.05)};
+const chi=(t,v)=>{const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();s.buffer=noise;bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=.9;lp.type='lowpass';lp.frequency.value=5000;
+ s.connect(bp).connect(lp).connect(env(t,.14*v,.08));s.start(t);s.stop(t+.1);pluck(t,150,.05*v,.07)};
+const playBeat=(k,t,soft)=>{if(!ac||!master)return;const v=soft?.55:1;if(k<2)chi(t,k?v*.8:v);else if(k===2)pluck(t,110,.32*v,.9);else pluck(t,124,.26*v,.7)};
+const clock=()=>ac&&ac.state==='running'?ac.currentTime:performance.now()/1000;
+
+/* ---------- voice ---------- */
+let ptVoice=null;
+const findVoice=()=>{try{ptVoice=speechSynthesis.getVoices().find(v=>/^pt/i.test(v.lang))||null}catch(e){}};
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice}catch(e){}
+const say=(t,pt)=>{if(!S.voice)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=pt?'pt-BR':'pl-PL';if(pt&&ptVoice)u.voice=ptVoice;u.rate=pt?.95:1.05;speechSynthesis.speak(u)}catch(e){}};
+const call=k=>{const m=M[k];say(m.n.replace('!',''),!!m.pt)};
+
+/* ---------- game ---------- */
+let plan=[],ri=0,rd=null,axe=0,mult=1,activeSec=0,roundsDone=0,cardIdx=-1,swapped=false,taken=false,wake=null;
+const stage=mkStage($('stage')),prev=mkStage($('prev'));
+const beats=[...document.querySelectorAll('.bt')];
+const cordCol=()=>CORDA[cordOf(S.min)][2];
+const setText=(id,t)=>{const el=$(id);if(el.textContent!==t)el.textContent=t};
+
+const openRound=()=>{const R=plan[ri];setText('oK',`Runda ${ri+1} z ${plan.length}`);setText('oT',R.n);setText('oD',R.d);
+ taken=false;swapped=false;$('oTake').setAttribute('aria-pressed','false');$('oSwap').disabled=false;
+ if(R.card){cardIdx=Math.floor(Math.random()*CARDS.length);$('oCt').textContent=CARDS[cardIdx];$('oCard').hidden=false}else $('oCard').hidden=true;
+ $('oGo').textContent=ri===0?'Bora!':'Bora! (łyk wody?)';$('ov').hidden=false};
+$('oTake').onclick=()=>{taken=!taken;$('oTake').setAttribute('aria-pressed',taken)};
+$('oSwap').onclick=()=>{if(swapped)return;swapped=true;let k;do{k=Math.floor(Math.random()*CARDS.length)}while(k===cardIdx);cardIdx=k;$('oCt').textContent=CARDS[k];$('oSwap').disabled=true};
+$('oGo').onclick=()=>{audioInit();$('ov').hidden=true;startRound()};
+
+const startRound=()=>{const R=plan[ri],e=expand(R);mult=taken?2:1;
+ rd={R,segs:e.segs,total:e.total,ci:4,spb:60/(BPM[S.tempo]*R.tf),useAC:!!(ac&&ac.state==='running'),nb:0,si:-1,paused:false,axe:0,lastB:-9,blendFrom:null,blendT:0,last:null,called:{}};
+ rd.t0=(rd.useAC?ac.currentTime:performance.now()/1000)+.15;
+ $('mod').hidden=!taken;$('mod').textContent=taken?'Wyzwanie: '+CARDS[cardIdx]:'';
+ setText('rn',`${ri+1}/${plan.length} · ${R.n}`);$('easy').hidden=true;$('pauseB').textContent='Pauza';
+ if(R.n==='Abertura')say('Iê!',true);
+ keepAwake()};
+const now=()=>rd&&rd.useAC?ac.currentTime:performance.now()/1000;
+setInterval(()=>{if(!rd||rd.paused||!rd.useAC)return;const ahead=ac.currentTime+.15;
+ while(rd.nb<rd.total+rd.ci&&rd.t0+rd.nb*rd.spb<ahead){playBeat(rd.nb%4,rd.t0+rd.nb*rd.spb,rd.R.soft);rd.nb++}},25);
+
+const showSeg=sg=>{const m=M[sg.m];setText('mv',m.n);setText('mvs',m.s);setText('cue',m.cue);$('easy').textContent='Łatwiej: '+m.easy};
+const endRound=skipped=>{const pos=Math.max(0,Math.min(rd.total,(now()-rd.t0)/rd.spb-rd.ci));
+ activeSec+=pos*rd.spb;axe+=rd.axe;if(!skipped){axe+=50;roundsDone++;toast(`Runda zaliczona. +50 axé`)}else if(pos>8)roundsDone++;
+ rd=null;try{speechSynthesis.cancel()}catch(e){}
+ ri++;if(ri>=plan.length)return finish(true);openRound()};
+const pause=()=>{if(!rd)return;if(!rd.paused){rd.paused=true;rd.pp=(now()-rd.t0)/rd.spb;$('pauseB').textContent='Wznów';try{speechSynthesis.cancel()}catch(e){}}
+ else{audioInit();rd.t0=now()-rd.pp*rd.spb+.1;rd.nb=Math.ceil(rd.pp)+1;rd.paused=false;$('pauseB').textContent='Pauza'}};
+$('pauseB').onclick=pause;
+$('easyB').onclick=()=>{$('easy').hidden=!$('easy').hidden};
+$('skipB').onclick=()=>{if(rd)endRound(true)};
+$('quit').onclick=()=>finish(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&rd&&!rd.paused)pause();if(!document.hidden&&rd)keepAwake()});
+const keepAwake=async()=>{try{if(!wake||wake.released)wake=await navigator.wakeLock.request('screen')}catch(e){}};
+
+const tick=()=>{requestAnimationFrame(tick);
+ if(!$('start').hidden){const t=performance.now()/1000,b=t;const m=M.ginga;prev.draw(poseAt(m,(b%4)/4),false,m,cordCol());prev.beat(Math.floor(b))}
+ if(!rd||rd.paused)return;
+ const pos=(now()-rd.t0)/rd.spb-rd.ci;
+ if(pos>=rd.total)return endRound(false);
+ const bi=Math.floor(pos+rd.ci);
+ if(bi!==rd.lastB&&bi>=0){rd.lastB=bi;beats.forEach((el,k)=>el.classList.toggle('on',k===bi%4));stage.beat(bi);if(pos>=0){rd.axe=Math.floor(pos)*mult;setText('axe',`axé ${axe+rd.axe}`)}}
+ if(pos<0){const sg=rd.segs[0],m=M[sg.m];if(rd.si!==-2){rd.si=-2;showSeg(sg);setText('mv',m.n)}
+  setText('cnt',`${Math.ceil(-pos)}…`);setText('nxt','berimbau zaczyna');
+  if(pos>=-2&&!rd.called[0]){rd.called[0]=1;call(sg.m)}
+  const p=poseAt(m,0);stage.draw(p,false,m,cordCol());rd.last=p;$('pb').style.width='0%';return}
+ let si=Math.max(0,rd.si);while(si<rd.segs.length-1&&pos>=rd.segs[si+1].start)si++;
+ const sg=rd.segs[si],m=M[sg.m];
+ if(si!==rd.si){rd.si=si;showSeg(sg);rd.blendFrom=rd.last;rd.blendT=now();
+  const nx=rd.segs[si+1];setText('nxt','');if(nx){const nm=M[nx.m];$('nxt').innerHTML='';$('nxt').append('Następny: ');const b=document.createElement('b');b.textContent=nm.n;$('nxt').append(b)}}
+ const loc=pos-sg.start,cyc=Math.floor(loc/m.cyc),fr=(loc%m.cyc)/m.cyc,flip=!!(m.alt&&cyc%2);
+ let p=poseAt(m,fr);const bt=(now()-rd.blendT)/.35;if(rd.blendFrom&&bt<1){const pf=flip?mir(p):p;p=lerp(rd.blendFrom,pf,bt*bt*(3-2*bt));stage.draw(p,false,m,cordCol());rd.last=p}else{stage.draw(p,flip,m,cordCol());rd.last=flip?mir(p):p}
+ const inCalls=!!rd.R.calls;
+ if(inCalls)setText('cnt',sg.m==='ginga'?'ginga':'teraz!');
+ else if(m.cyc>=8&&sg.cycles<=2)setText('cnt',`${Math.max(1,Math.ceil((sg.beats-loc)*rd.spb))} s`);
+ else setText('cnt',`${Math.min(cyc+1,sg.cycles)}/${sg.cycles}${m.alt?(cyc%2?' · prawa':' · lewa'):''}`);
+ const nx=rd.segs[si+1];if(nx&&!rd.called[si+1]&&pos>=nx.start-2){rd.called[si+1]=1;if(nx.m!==sg.m&&!(inCalls&&nx.m==='ginga'))call(nx.m)}
+ $('pb').style.width=(pos/rd.total*100).toFixed(1)+'%'};
+
+const finish=full=>{if(rd){const pos=Math.max(0,Math.min(rd.total,(now()-rd.t0)/rd.spb-rd.ci));activeSec+=pos*rd.spb;axe+=rd.axe;rd=null}
+ try{speechSynthesis.cancel()}catch(e){}$('ov').hidden=true;
+ const mins=activeSec/60,before=cordOf(S.min);S.min=+(S.min+mins).toFixed(2);S.best=Math.max(S.best||0,axe);if(mins>1)S.sessions=(S.sessions||0)+1;
+ let newApe=false;if(!S.apelido&&mins>=3){const a=APE[Math.floor(Math.random()*APE.length)];S.apelido=`${a[0]} (${a[1]})`;S.apeWhy=a[2];newApe=true}
+ save();
+ setText('endT',full?'Iê! Roda zamknięta.':mins>=1?'Kawałek rody to też roda.':'Też się liczy, że zaczęłaś.');
+ setText('endS',full?'Barki niżej, biodra luźniej, a sąsiedzi niczego nie słyszeli.':'Przy PMS zrobić część to dużo. Nie ma tu kar.');
+ setText('sMin',String(Math.max(0,Math.round(mins))));setText('sAxe',String(axe));setText('sRd',String(roundsDone));
+ const ap=$('ape');if(newApe){ap.hidden=false;ap.innerHTML='';const k=document.createElement('div');k.textContent='Mestre nadaje ci apelido, czyli capoeirowe przezwisko:';const b=document.createElement('b');b.textContent=S.apelido;const w=document.createElement('div');w.textContent=S.apeWhy;ap.append(k,b,w)}else ap.hidden=true;
+ $('cordE').innerHTML=cordHTML();
+ if(cordOf(S.min)>before)toast(`Nowa corda: ${CORDA[cordOf(S.min)][0]}!`);
+ try{wake&&wake.release()}catch(e){}
+ if(mins>=1)say('Iê! Valeu!',true);
+ screen('end');scrollTo(0,0)};
+
+/* ---------- start screen ---------- */
+const screen=id=>['start','play','end'].forEach(x=>$(x).hidden=x!==id);
+const paint=()=>{
+ document.querySelectorAll('#tempo .opt').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.tempo));
+ document.querySelectorAll('#len .opt').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v===S.len);const o=S.len;S.len=+b.dataset.v;b.querySelector('small').textContent=`~${estMin()} min`;S.len=o});
+ $('voiceB').setAttribute('aria-pressed',!!S.voice);$('vol').value=S.vol;
+ document.querySelectorAll('#prep .chk').forEach(b=>b.setAttribute('aria-pressed',!!S.prep[b.dataset.k]));
+ $('cordS').innerHTML=cordHTML()};
+$('tempo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;S.tempo=+b.dataset.v;save();paint()};
+$('len').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;S.len=+b.dataset.v;save();paint()};
+$('voiceB').onclick=()=>{S.voice=!S.voice;save();paint()};
+$('vol').oninput=()=>{S.vol=+$('vol').value;save();if(master)master.gain.value=S.vol/100};
+$('prep').onclick=e=>{const b=e.target.closest('.chk');if(!b)return;S.prep[b.dataset.k]=!S.prep[b.dataset.k];save();paint()};
+$('go').onclick=()=>{audioInit();plan=rounds();ri=0;axe=0;activeSec=0;roundsDone=0;screen('play');setText('axe','axé 0');scrollTo(0,0);openRound()};
+$('again').onclick=()=>{S.prep={};save();paint();screen('start');scrollTo(0,0)};
+paint();tick();
+}
+</script>
+</body>
+</html>
