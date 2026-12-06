@@ -98,6 +98,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="chips"><button class="opt" id="voiceB">Głos mestre</button></div>
   <label class="sub" for="vol" style="display:block;margin-top:10px">Głośność berimbau (szum w uszach lubi ciszej)</label>
   <input type="range" id="vol" min="0" max="100" step="5">
+  <button class="ghost" id="testB" style="width:100%">Test dźwięku: zagraj jeden takt</button>
+  <p class="sub" id="sndS" aria-live="polite"></p>
  </div>
  <div class="card">
   <div class="q" style="margin-top:0">Przygotuj pokój (30 sekund)</div>
@@ -109,7 +111,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <button class="big" id="go">Iê! Zaczynamy</button>
  </div>
- <p class="note"><b>Bezpiecznie i cicho:</b> zero skoków, bo pod tobą śpią ludzie. Na pufie tylko siadasz, nie stajesz. Głowa przez cały czas wyżej niż serce, żadnych stójek i przewrotów, to też dla uszu. Jeśli szum nagle się nasila albo kręci ci się w głowie, zatrzymaj się i usiądź.</p>
+ <p class="note"><b>Bezpiecznie i cicho:</b> zero skoków i zero kopnięć: pod tobą śpią ludzie, a obok stoją łóżko i biurko. Na pufie tylko siadasz, nie stajesz. Głowa przez cały czas wyżej niż serce, żadnych stójek i przewrotów, to też dla uszu. Jeśli szum nagle się nasila albo kręci ci się w głowie, zatrzymaj się i usiądź.</p>
 </section>
 
 <section id="play" hidden>
@@ -122,6 +124,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
  <div class="easy" id="easy" hidden></div>
  <div class="beats" id="beats"><div class="bt">czi</div><div class="bt">czi</div><div class="bt">dong</div><div class="bt">ding</div></div>
  <div class="meta"><span class="cnt" id="cnt"></span><span class="nxt" id="nxt"></span></div>
+ <button class="big" id="sndB" hidden>Włącz dźwięk berimbau</button>
  <div class="mod" id="mod" hidden></div>
  <div class="row"><button class="ghost" id="pauseB">Pauza</button><button class="ghost" id="easyB">Łatwiej</button><button class="ghost" id="skipB">Następna runda</button></div>
 </section>
@@ -166,6 +169,7 @@ const $=id=>document.getElementById(id);
 let S={tempo:2,len:2,voice:true,vol:50,prep:{},min:0,best:0,sessions:0,apelido:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('roda')||'{}'))}catch(e){}
 if(!S.prep||typeof S.prep!=='object')S.prep={};
+if(!S.a2){S.vol=Math.max(S.vol,80);S.a2=1}
 const save=()=>{try{localStorage.setItem('roda',JSON.stringify(S))}catch(e){}};
 const toast=t=>{const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2400)};
 
@@ -179,9 +183,7 @@ const RAW={
  GL:'126,80 124,96 118,146 100,118 90,140 104,108 112,86 100,184 94,214 140,178 152,216',
  ESQ:'70,122 80,130 112,160 70,150 62,186 84,104 64,108 80,184 72,216 146,188 176,216',
  COC:'122,134 122,148 120,192 110,172 112,210 138,138 124,122 94,176 98,216 146,176 142,216',
- ML1:'116,66 116,82 118,136 100,104 104,84 134,104 130,84 112,176 110,216 154,124 190,116',
- ML2:'118,66 118,82 118,136 100,104 104,84 136,104 132,84 112,176 110,216 124,112 120,92',
- ML3:'122,66 122,82 118,136 104,104 108,84 138,104 134,84 112,176 110,216 82,124 48,116',
+ QUEDA:'120,134 120,150 120,196 94,180 84,214 146,180 156,214 100,170 92,216 140,170 148,216',
  NEG:'132,140 124,154 104,198 108,146 118,128 146,180 154,214 70,206 36,212 136,178 128,216',
  BD:'62,150 76,160 150,164 78,188 78,214 82,188 82,214 150,212 190,214 154,212 194,214',
  BH:'62,146 76,156 150,158 78,186 78,214 82,186 82,214 148,204 186,214 152,204 190,214',
@@ -190,7 +192,7 @@ const RAW={
  KT:'86,140 98,156 138,178 92,186 92,214 120,140 148,128 104,196 60,204 160,196 186,214',
  APEC:'120,134 120,150 120,186 104,174 100,214 136,174 140,214 96,170 98,216 144,170 142,216',
  APES:'72,140 82,152 96,180 70,180 62,214 90,180 88,214 84,166 92,216 124,168 122,216',
- SCOR:'62,146 76,156 150,160 78,186 78,214 82,186 82,214 148,204 186,214 182,132 160,104',
+ REACH:'62,146 76,156 150,158 78,186 78,214 52,152 28,148 148,204 186,214 152,204 190,214',
  SSIDE:'110,62 110,78 112,132 112,106 114,130 108,106 110,130 110,174 106,216 114,174 110,216',
  SQ:'112,94 120,108 146,162 98,120 74,118 100,124 76,122 104,170 108,216 108,172 112,216',
  SHIPS:'110,62 110,78 112,132 102,104 112,128 120,104 114,128 110,174 106,216 114,174 110,216',
@@ -220,13 +222,13 @@ const M={
  ginga:{n:'Ginga',s:'kołysanie, ruch bazowy',pt:1,cyc:4,f:['GL','GM','GR','GM'],cue:'Krok w tył, ręka chroni twarz. Kołyszesz się z berimbau.',easy:'Mniejszy krok, bez przysiadu.'},
  esquiva:{n:'Esquiva',s:'unik w bok',pt:1,cyc:4,alt:1,f:['GM','ESQ','ESQ','GM'],cue:'Zejdź nisko w bok, ręka nad głową.',easy:'Tylko pochyl tułów, kolana lekko ugięte.'},
  cocorinha:{n:'Cocorinha',s:'kucnięcie',pt:1,cyc:4,f:['GM','COC','COC','GM'],cue:'Głęboki przysiad, pięty w dół, dłoń na czubku głowy.',easy:'Przysiad do połowy, dłoń na kolanie.'},
- meialua:{n:'Meia lua',s:'półksiężyc nogą',pt:1,cyc:4,alt:1,f:['GM','ML1','ML2','ML3','GM'],cue:'Noga zatacza łuk przed tobą, najwyżej do pasa. Powoli.',easy:'Stopa robi łuk po podłodze.'},
+ queda:{n:'Queda de quatro',s:'opad w tył na dłonie',pt:1,cyc:4,f:['GM','QUEDA','QUEDA','GM'],pr:['mat'],cue:'Siadasz w tył na ręcznik i łapiesz się dłońmi za sobą, palce na boki. Powoli, bez klapnięcia.',easy:'Tylko głęboki przysiad, dłonie na kolanach.'},
  negativa:{n:'Negativa',s:'zejście do parteru',pt:1,cyc:8,alt:1,f:['GM','NEG','NEG','NEG','GM'],pr:['mat'],cue:'Na ręcznik: jedna noga prosto w bok, dłoń na podłodze, druga ręka chroni twarz.',easy:'Zostań w przysiadzie i tylko wysuń nogę.'},
  bestia:{n:'Bestia',s:'kolana nad podłogą',cyc:8,f:['BD','BH','BH','BH','BH','BD'],pr:['mat'],cue:'Na czworakach, kolana 2 cm nad podłogą. Plecy płasko, oddychasz.',easy:'Kolana zostają na ręczniku, sam oddech.'},
  krab:{n:'Krab',s:'biodra w górę',cyc:4,f:['CRAB','CRABU','CRABU','CRAB'],pr:['mat'],cue:'Dłonie za sobą, palce na boki. Biodra w górę jak stolik.',easy:'Biodra tylko trochę w górę.'},
  kick:{n:'Przełożenie',s:'noga pod sobą',cyc:4,alt:1,f:['BH','KT','KT','BH'],pr:['mat'],cue:'Z bestii obróć biodro i przełóż nogę pod sobą do przodu. Ręka sięga za siebie.',easy:'Sam obrót bioder, stopy zostają.'},
  malpa:{n:'Małpa',s:'ręce w bok, biodra za nimi',cyc:4,alt:1,f:['APEC','APES','APES','APEC'],pr:['mat'],cue:'Niski przysiad. Dłonie w bok na podłogę, biodra płyną za nimi. Bez skoku.',easy:'Tylko przenoś ciężar z nogi na nogę.'},
- skorpion:{n:'Skorpion',s:'noga w górę i za plecy',cyc:4,alt:1,f:['BH','SCOR','SCOR','BH'],pr:['mat'],cue:'Z bestii jedna noga idzie w górę i lekko za plecy.',easy:'Noga sunie do tyłu po podłodze.'},
+ siega:{n:'Bestia sięga',s:'ręka do przodu',cyc:4,alt:1,f:['BH','REACH','REACH','BH'],pr:['mat'],cue:'Z bestii jedna ręka sięga daleko przed siebie. Biodra stoją w miejscu, kolana nisko.',easy:'Kolana na ręczniku, ręka sięga.'},
  dziecko:{n:'Dziecko',s:'odpoczynek',cyc:8,f:['CHILD','CHILD2'],pr:['mat'],cue:'Pośladki do pięt, czoło w dół, ręce daleko przed sobą.',easy:'Zwinięta poduszka pod brzuch.'},
  pufa:{n:'Pufa',s:'przysiad do pufy',cyc:4,f:['SSIDE','SQ'],pr:['pouf'],cue:'Siadasz tyłem na pufę, dotykasz pośladkami i wstajesz. Nie stawaj na niej.',easy:'Usiądź na chwilę, wstań z pomocą rąk.'},
  pompki:{n:'Pompki o łóżko',s:'dłonie na krawędzi',cyc:4,f:['PU','PD'],pr:['bedL'],cue:'Dłonie na twardej krawędzi łóżka, ciało prosto, łopatki w dół.',easy:'Stopy bliżej łóżka, mniejszy zakres.'},
@@ -286,10 +288,10 @@ const LEN={1:.6,2:1,3:1.5},BPM={1:54,2:62,3:70};
 const rounds=()=>{const L=LEN[S.len],r=x=>Math.max(2,Math.round(x*L));
  const all=[
   {n:'Abertura',d:'Iê! Roda się otwiera. Rozluźniasz barki przy ścianie i łapiesz pierwszą gingę. Spokojnie, nic nie musisz umieć.',tf:.85,segs:[['barki',4],['aniol',6],['ginga',r(8)]]},
-  {n:'Jogo de Angola',d:'Wolna, niska gra. Gingasz, a mestre woła ruchy. Ręcznik leży na podłodze, na niego schodzisz w negativie.',tf:.9,card:1,calls:{pool:['esquiva','cocorinha','meialua','negativa','esquiva','cocorinha'],n:r(7)}},
-  {n:'Bicho',d:'Zwierzęta na ręczniku. Kolana nisko, głowa wyżej niż serce, bez skoków.',tf:1,card:1,segs:[['bestia',2],['krab',4],['bestia',1],['kick',r(4)],['malpa',r(4)],['skorpion',r(4)],['dziecko',1]]},
+  {n:'Jogo de Angola',d:'Wolna, niska gra. Gingasz, a mestre woła ruchy. Ręcznik leży na podłodze, na niego schodzisz w negativie.',tf:.9,card:1,calls:{pool:['esquiva','cocorinha','queda','negativa','esquiva','cocorinha'],n:r(7)}},
+  {n:'Bicho',d:'Zwierzęta na ręczniku. Kolana nisko, głowa wyżej niż serce, bez skoków.',tf:1,card:1,segs:[['bestia',2],['krab',4],['bestia',1],['kick',r(4)],['malpa',r(4)],['siega',r(4)],['dziecko',1]]},
   {n:'Misja: pokój',d:'Pufa, łóżko, ręcznik. Meble w pokoju są dziś twoją siłownią.',tf:1,card:1,segs:[['pufa',r(8)],['pompki',r(8)],['mostek',r(8)],['zakrok',r(3)*2],['recznik',r(8)]]},
-  {n:'Roda: szybciej',d:'Berimbau przyspiesza, mestre woła częściej. Wszystko już znasz.',tf:1.12,card:1,calls:{pool:['esquiva','cocorinha','meialua','malpa','esquiva','cocorinha','negativa'],n:r(9)}},
+  {n:'Roda: szybciej',d:'Berimbau przyspiesza, mestre woła częściej. Wszystko już znasz.',tf:1.12,card:1,calls:{pool:['esquiva','cocorinha','queda','malpa','esquiva','cocorinha','negativa'],n:r(9)}},
   {n:'Fechamento',d:'Zamykasz rodę. Okno, równowaga, koci grzbiet, oddech. Ciało zwalnia, uszy też.',tf:.8,soft:1,segs:[['okno',4],['koci',4],['dziecko',2],['oddech',4],['ie',1]]}];
  return S.len===1?all.filter(x=>x.n!=='Bicho'&&x.n!=='Roda: szybciej'):all};
 const expand=R=>{const segs=[];let b=0;const add=(m,cycles)=>{segs.push({m,cycles,start:b,beats:cycles*M[m].cyc});b+=cycles*M[m].cyc};
@@ -299,19 +301,42 @@ const expand=R=>{const segs=[];let b=0;const add=(m,cycles)=>{segs.push({m,cycle
 const estMin=()=>Math.round(rounds().reduce((a,R)=>{const e=expand(R);return a+(e.total+4)*60/(BPM[S.tempo]*R.tf)},0)/60+1);
 
 /* ---------- audio: synthesised berimbau ---------- */
-let ac=null,master=null,noise=null;
-const audioInit=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-  if(!master){master=ac.createGain();master.connect(ac.destination);const bf=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate),d=bf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;noise=bf}
-  master.gain.value=S.vol/100}catch(e){ac=null}};
-const env=(t,v,dur)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(master);return g};
-const pluck=(t,fq,v,dur)=>{const o=ac.createOscillator(),bp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(fq*1.03,t);o.frequency.exponentialRampToValueAtTime(fq,t+.06);
- bp.type='bandpass';bp.Q.value=5;bp.frequency.setValueAtTime(fq*2.5,t);bp.frequency.exponentialRampToValueAtTime(fq*6,t+.14);bp.frequency.exponentialRampToValueAtTime(fq*2,t+dur);
- o.connect(bp).connect(env(t,v,dur));o.start(t);o.stop(t+dur+.05)};
-const chi=(t,v)=>{const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();s.buffer=noise;bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=.9;lp.type='lowpass';lp.frequency.value=5000;
- s.connect(bp).connect(lp).connect(env(t,.14*v,.08));s.start(t);s.stop(t+.1);pluck(t,150,.05*v,.07)};
-const playBeat=(k,t,soft)=>{if(!ac||!master)return;const v=soft?.55:1;if(k<2)chi(t,k?v*.8:v);else if(k===2)pluck(t,110,.32*v,.9);else pluck(t,124,.26*v,.7)};
-const clock=()=>ac&&ac.state==='running'?ac.currentTime:performance.now()/1000;
+let ac=null,master=null,noise=null,unlockEl=null;
+/* a looping silent <audio> switches iOS to playback mode, so the ring/silent switch no longer mutes Web Audio */
+const silentWav=()=>{const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+const audioOn=()=>!!(ac&&ac.state==='running');
+const audioInit=()=>{
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!unlockEl){unlockEl=new Audio(silentWav());unlockEl.loop=true;unlockEl.setAttribute('playsinline','')}const pr=unlockEl.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
+ try{
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();
+   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
+   master=ac.createGain();master.connect(comp);
+   const bf=ac.createBuffer(1,Math.floor(ac.sampleRate*.2),ac.sampleRate),d=bf.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;noise=bf;
+   ac.onstatechange=()=>sndUI()}
+  if(ac.state!=='running'){const r=ac.resume();if(r&&r.then)r.then(sndUI,()=>{})}
+  const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,22050);s.connect(ac.destination);s.start(0);
+  master.gain.value=S.vol/100}catch(e){}
+ sndUI()};
+const env=(t,v,dur)=>{const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(master);return g};
+/* string + gourd: the "wah" sits at 650–1700 Hz, where a phone speaker actually plays */
+const pluck=(t,fq,v,dur)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain(),bp=ac.createBiquadFilter();
+ o.type='sawtooth';o.frequency.setValueAtTime(fq*1.04,t);o.frequency.exponentialRampToValueAtTime(fq,t+.05);
+ o2.type='square';o2.frequency.setValueAtTime(fq*2.01,t);g2.gain.value=.35;
+ bp.type='bandpass';bp.Q.value=2.2;bp.frequency.setValueAtTime(700,t);bp.frequency.exponentialRampToValueAtTime(1700,t+.12);bp.frequency.exponentialRampToValueAtTime(650,t+dur);
+ const out=env(t,v,dur);o.connect(bp);o2.connect(g2).connect(bp);bp.connect(out);
+ o.start(t);o2.start(t);o.stop(t+dur+.05);o2.stop(t+dur+.05)};
+const chi=(t,v)=>{const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();s.buffer=noise;bp.type='bandpass';bp.frequency.value=3400;bp.Q.value=1;lp.type='lowpass';lp.frequency.value=6000;
+ s.connect(bp).connect(lp).connect(env(t,.38*v,.07));s.start(t);s.stop(t+.1);pluck(t,196,.15*v,.06)};
+const playBeat=(k,t,soft)=>{if(!audioOn()||!master)return;const v=soft?.6:1;if(k<2)chi(t,k?v*.8:v);else if(k===2)pluck(t,196,.9*v,.8);else pluck(t,220,.75*v,.6)};
+const sndUI=()=>{const on=audioOn();const b=$('sndB');if(b&&b.hidden!==on)b.hidden=on};
+$('testB').onclick=()=>{audioInit();const st=$('sndS');st.textContent='Gram jeden takt…';
+ const go=()=>{const t=ac.currentTime+.1;[0,1,2,3].forEach(k=>playBeat(k,t+k*.8,false))};
+ if(audioOn())go();else if(ac&&ac.resume)ac.resume().then(go,()=>{});
+ setTimeout(()=>{st.textContent=audioOn()?'Grało czi-czi-dong-ding? Jeśli nic nie słychać: głośność iPhone’a w górę bocznymi przyciskami i sprawdź, czy nie są podłączone słuchawki Bluetooth.':'iOS jeszcze blokuje dźwięk. Tapnij test jeszcze raz.'},3400)};
+$('sndB').onclick=()=>{audioInit();toast('Berimbau włączony')};
 
 /* ---------- voice ---------- */
 let ptVoice=null;
@@ -336,15 +361,17 @@ $('oSwap').onclick=()=>{if(swapped)return;swapped=true;let k;do{k=Math.floor(Mat
 $('oGo').onclick=()=>{audioInit();$('ov').hidden=true;startRound()};
 
 const startRound=()=>{const R=plan[ri],e=expand(R);mult=taken?2:1;
- rd={R,segs:e.segs,total:e.total,ci:4,spb:60/(BPM[S.tempo]*R.tf),useAC:!!(ac&&ac.state==='running'),nb:0,si:-1,paused:false,axe:0,lastB:-9,blendFrom:null,blendT:0,last:null,called:{}};
- rd.t0=(rd.useAC?ac.currentTime:performance.now()/1000)+.15;
+ rd={R,segs:e.segs,total:e.total,ci:4,spb:60/(BPM[S.tempo]*R.tf),nb:0,si:-1,paused:false,axe:0,lastB:-9,blendFrom:null,blendT:0,last:null,called:{}};
+ rd.t0=performance.now()/1000+.2;sndUI();
  $('mod').hidden=!taken;$('mod').textContent=taken?'Wyzwanie: '+CARDS[cardIdx]:'';
  setText('rn',`${ri+1}/${plan.length} · ${R.n}`);$('easy').hidden=true;$('pauseB').textContent='Pauza';
  if(R.n==='Abertura')say('Iê!',true);
  keepAwake()};
-const now=()=>rd&&rd.useAC?ac.currentTime:performance.now()/1000;
-setInterval(()=>{if(!rd||rd.paused||!rd.useAC)return;const ahead=ac.currentTime+.15;
- while(rd.nb<rd.total+rd.ci&&rd.t0+rd.nb*rd.spb<ahead){playBeat(rd.nb%4,rd.t0+rd.nb*rd.spb,rd.R.soft);rd.nb++}},25);
+/* the round runs on the page clock; each beat is handed to the audio clock just before it sounds, so sound can join mid-round */
+const now=()=>performance.now()/1000;
+setInterval(()=>{if(!rd||rd.paused)return;const pn=now();
+ while(rd.nb<rd.total+rd.ci&&rd.t0+rd.nb*rd.spb<pn+.12){const tb=rd.t0+rd.nb*rd.spb;
+  if(audioOn()&&tb>=pn-.03)playBeat(rd.nb%4,ac.currentTime+Math.max(0,tb-pn),rd.R.soft);rd.nb++}},25);
 
 const showSeg=sg=>{const m=M[sg.m];setText('mv',m.n);setText('mvs',m.s);setText('cue',m.cue);$('easy').textContent='Łatwiej: '+m.easy};
 const endRound=skipped=>{const pos=Math.max(0,Math.min(rd.total,(now()-rd.t0)/rd.spb-rd.ci));
@@ -352,7 +379,7 @@ const endRound=skipped=>{const pos=Math.max(0,Math.min(rd.total,(now()-rd.t0)/rd
  rd=null;try{speechSynthesis.cancel()}catch(e){}
  ri++;if(ri>=plan.length)return finish(true);openRound()};
 const pause=()=>{if(!rd)return;if(!rd.paused){rd.paused=true;rd.pp=(now()-rd.t0)/rd.spb;$('pauseB').textContent='Wznów';try{speechSynthesis.cancel()}catch(e){}}
- else{audioInit();rd.t0=now()-rd.pp*rd.spb+.1;rd.nb=Math.ceil(rd.pp)+1;rd.paused=false;$('pauseB').textContent='Pauza'}};
+ else{audioInit();rd.t0=now()-rd.pp*rd.spb+.1;rd.nb=Math.ceil(rd.pp);rd.paused=false;$('pauseB').textContent='Pauza'}};
 $('pauseB').onclick=pause;
 $('easyB').onclick=()=>{$('easy').hidden=!$('easy').hidden};
 $('skipB').onclick=()=>{if(rd)endRound(true)};
@@ -396,6 +423,7 @@ const finish=full=>{if(rd){const pos=Math.max(0,Math.min(rd.total,(now()-rd.t0)/
  $('cordE').innerHTML=cordHTML();
  if(cordOf(S.min)>before)toast(`Nowa corda: ${CORDA[cordOf(S.min)][0]}!`);
  try{wake&&wake.release()}catch(e){}
+ setTimeout(()=>{try{unlockEl&&unlockEl.pause()}catch(e){}},2500);
  if(mins>=1)say('Iê! Valeu!',true);
  screen('end');scrollTo(0,0)};
 
